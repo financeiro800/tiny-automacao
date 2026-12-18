@@ -6,10 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: 'Modo (rodando manualmente). O agendamento automático sempre usa "aplicar".'
+        description: 'Modo (rodando manualmente). O agendamento automático usa "simulacao" até as regras serem validadas.'
         type: choice
         options:
           - simulacao
+          - levantamento
           - diagnostico
           - aplicar
         default: simulacao
@@ -34,10 +35,14 @@ jobs:
           TINY_REDIRECT_URI: ${{ vars.TINY_REDIRECT_URI }}
           GH_PAT: ${{ secrets.GH_PAT }}
         run: |
-          MODO="${{ github.event.inputs.modo || 'aplicar' }}"
+          # O agendamento roda em simulacao: so troque para 'aplicar' depois de
+          # conferir o levantamento e os relatorios de simulacao.
+          MODO="${{ github.event.inputs.modo || 'simulacao' }}"
           echo "Rodando em modo: $MODO"
           if [ "$MODO" = "diagnostico" ]; then
             python main.py --diagnostico
+          elif [ "$MODO" = "levantamento" ]; then
+            python main.py --levantamento
           elif [ "$MODO" = "simulacao" ]; then
             python main.py
           else
@@ -49,5 +54,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: relatorio-${{ github.run_id }}
-          path: logs/*.json
+          path: |
+            logs/*.json
+            logs/*.csv
           retention-days: 30

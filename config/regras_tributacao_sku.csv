@@ -1,0 +1,4 @@
+sku;ncm;origem;fonte;conferido_em;observacao
+# Uma linha por SKU. ncm: 8 dígitos, tirado da nota de compra. origem: 0 nacional, 2 importado (comprado de importador no Brasil).
+# fonte: número da nota e fornecedor. Linhas que começam com # são ignoradas. Exemplo:
+# ABC-001;85444200;2;NF 1234 Fornecedor X;2026-12-18;

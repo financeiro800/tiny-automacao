@@ -15,15 +15,24 @@ próximas conversas.
 
 - Autenticação OAuth2 completa com a API v3 do Tiny (com renovação automática de token)
 - Cliente HTTP com paginação automática e tratamento de rate limit
-- Módulo de **tributação**: compara o cadastro fiscal de cada produto com
-  regras que você define, e reporta (ou corrige) divergências de NCM,
-  CEST, origem e CST de ICMS/PIS/COFINS
+- Módulo de **tributação**: compara o NCM e a origem de cada produto com
+  as regras que você define, e reporta (ou corrige) as divergências.
+  CST de ICMS/PIS/COFINS não fica no produto: o Tiny calcula na nota.
+- **Levantamento só leitura** (`python main.py --levantamento`): planilha
+  em `logs/` com SKU, categoria, NCM e origem atuais de cada produto e a
+  regra que valeria para ele. Com `--origem-notas origem_custo_auto.csv`
+  sugere origem 2 para os SKUs que a nota de compra indica como importados.
 
 ## O que ainda precisa da sua entrada
 
-- **Regras de tributação reais** — o arquivo `config/regras_tributacao.json`
-  está com valores de exemplo. Preciso que você me passe (ou preencha
-  direto no arquivo) o NCM/CST correto por categoria ou SKU do seu catálogo.
+- **Regras de tributação reais** — as regras ficam em dois arquivos:
+  - `config/regras_tributacao_sku.csv`: uma linha por SKU com o NCM da
+    nota de compra e a origem (0 nacional, 2 importado). É a fonte principal.
+  - `config/regras_tributacao.json`: política (`corrigir_divergente` ou
+    `so_preencher_vazio`), regras por categoria e SKUs ignorados.
+  Prioridade: SKU > categoria > padrão. O script recusa rodar se achar NCM
+  sem 8 dígitos ou origem fora de 0 a 8, e não faz nada se as regras
+  estiverem vazias.
 - **Nomes exatos dos campos** — a API do Tiny pode nomear alguns campos
   fiscais de forma um pouco diferente do que usei aqui. O comando
   `--diagnostico` abaixo resolve isso mostrando um produto real.
