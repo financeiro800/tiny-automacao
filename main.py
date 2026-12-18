@@ -3,6 +3,9 @@ Script principal da integração com o Tiny/Olist.
 
 Uso:
   python main.py --diagnostico   # mostra 1 produto "cru" p/ conferirmos os campos
+  python main.py --levantamento  # SÓ LEITURA: planilha com NCM/origem/categoria atuais
+  python main.py --levantamento --origem-notas origem_custo_auto.csv
+                                 # idem, sugerindo origem 2 p/ SKUs importados pela nota
   python main.py                 # roda em modo simulação (só reporta, não altera nada)
   python main.py --aplicar       # roda de verdade e aplica as correções
 
@@ -31,9 +34,22 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--aplicar", action="store_true", help="Aplica as correções de verdade (padrão é só simular)")
     parser.add_argument("--diagnostico", action="store_true", help="Mostra 1 produto cru da API para conferir os nomes de campo")
+    parser.add_argument("--levantamento", action="store_true", help="Só leitura: grava planilha com a situação fiscal atual de cada produto")
+    parser.add_argument("--origem-notas", help="Caminho do origem_custo_auto.csv (exportação do Drive), usado no levantamento")
     args = parser.parse_args()
 
+    # Confere as regras antes de qualquer chamada à API: regra inválida para tudo.
+    try:
+        tributacao.carregar_regras()
+    except tributacao.RegrasInvalidas as erro:
+        raise SystemExit(str(erro))
+
     client = TinyClient()
+
+    if args.levantamento:
+        caminho = tributacao.levantamento(client, cfg.LOG_DIR, origem_notas_csv=args.origem_notas)
+        print(f"[levantamento] planilha salva em {caminho}")
+        return
 
     if args.diagnostico:
         produto_exemplo = tributacao.diagnosticar_um_produto(client)

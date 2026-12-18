@@ -1,24 +1,17 @@
 {
-  "_comentario": "AJUSTE ESTE ARQUIVO com as regras reais do seu catálogo. Campos suportados pela API do Tiny v3 para produtos: ncm, origem (raiz) e classeIPI/valorIPIFixo/gtinEmbalagem (dentro de tributacao). CST de ICMS/PIS/COFINS NAO é editável por produto nesta API — é calculado na nota fiscal.",
+  "_comentario": "Regras gerais da automação de tributação. As regras por SKU (NCM e origem da nota de compra) ficam em regras_tributacao_sku.csv. Prioridade: SKU > categoria > padrão. Campos aceitos: ncm, origem, classeIPI, valorIPIFixo, gtinEmbalagem. CST de ICMS/PIS/COFINS não fica no produto: o Tiny calcula na nota.",
 
-  "regra_padrao": {
-    "origem": "0"
+  "politica": {
+    "_modo": "corrigir_divergente = troca o que estiver diferente da regra; so_preencher_vazio = só grava onde o campo estiver vazio",
+    "modo": "corrigir_divergente",
+    "campos": ["ncm", "origem"]
   },
 
-  "por_categoria": {
-    "EXEMPLO-ELETRONICOS": {
-      "ncm": "85176231",
-      "origem": "0"
-    },
-    "EXEMPLO-VESTUARIO": {
-      "ncm": "61091000",
-      "origem": "0"
-    }
-  },
+  "_regra_padrao": "Fica vazia de propósito: uma origem padrão gravaria o mesmo código em produtos nacionais e importados.",
+  "regra_padrao": {},
 
-  "por_sku": {
-    "EXEMPLO-SKU-0001": {
-      "ncm": "85176231"
-    }
-  }
+  "_por_categoria": "Use o caminho completo da categoria no Tiny (ex.: \"Informática >> Cabos\"), como aparece na coluna categoria do levantamento. Hoje vazio: as categorias ainda não agrupam produtos pelo NCM.",
+  "por_categoria": {},
+
+  "ignorar_skus": []
 }
